@@ -7,6 +7,8 @@ interface GalleryPagerProps {
   /** Every photograph, already rendered. Only one page is mounted at a time. */
   items: ReactNode[]
   perPage: number
+  /** The list's layout. Defaults to the even grid; `siws-wall` keeps each photo's own shape. */
+  listClassName?: string
 }
 
 /**
@@ -25,7 +27,7 @@ interface GalleryPagerProps {
  * keyboard user who presses "Next" would otherwise be left at the bottom of the
  * document with new content silently loaded above them.
  */
-export const GalleryPager = ({ items, perPage }: GalleryPagerProps) => {
+export const GalleryPager = ({ items, perPage, listClassName }: GalleryPagerProps) => {
   const [page, setPage] = useState(0)
   const gridId = useId()
 
@@ -49,7 +51,7 @@ export const GalleryPager = ({ items, perPage }: GalleryPagerProps) => {
       <ul
         id={gridId}
         tabIndex={-1}
-        className="siws-flow siws-flow-3 scroll-mt-32 outline-none [--flow-gap:1.25rem]"
+        className={`${listClassName ?? 'siws-flow siws-flow-3 [--flow-gap:1.25rem]'} scroll-mt-32 outline-none`}
       >
         {visible}
       </ul>

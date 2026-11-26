@@ -2,6 +2,7 @@ import { CalendarDays } from 'lucide-react'
 import { youtubeEmbed } from '@/lib/youtube'
 
 import { GalleryPager } from '@/components/blocks/GalleryPager'
+import { layWall } from '@/lib/photo-wall'
 import { LightboxGroup } from '@/components/gallery/LightboxGroup'
 import { lightboxTile } from '@/components/gallery/lightbox-tile'
 import { Media } from '@/components/Media'
@@ -60,6 +61,8 @@ const PostVideo = ({ post }: { post: Post }) => {
   return null
 }
 
+const PER_PAGE = 12
+
 const PostPhotos = ({ post }: { post: Post }) => {
   const photos = (post.photos ?? []).filter(
     (photo): photo is NonNullable<typeof photo> & object =>
@@ -68,32 +71,46 @@ const PostPhotos = ({ post }: { post: Post }) => {
   if (photos.length === 0) return null
 
   /*
-   * `relative` and the aspect ratio belong to the figure, not the image. A
-   * filled image is positioned absolutely against its nearest positioned
-   * ancestor; with none, the first version escaped its frame and covered the
-   * whole page.
+   * EVERY PHOTOGRAPH WHOLE, at its own shape (2026-11-26). Tiles used to be a
+   * fixed 4:3 box with the picture cropped to fill it, so an upright poster
+   * lost its top and bottom on the page and was only complete in the full-
+   * screen view. Now the same photo wall as the gallery pages lays them out:
+   * each tile is exactly its picture's proportions, nothing is cut.
+   *
+   * Laid out one page (12 photographs) at a time, because the pager shows one
+   * page at a time and each page's rows have to fill on their own.
    */
-  const tiles = photos.map((photo, index) => (
-    <figure
-      key={photo.id}
-      {...lightboxTile(index, photos.length, photo.caption)}
-      className="relative aspect-4/3 cursor-zoom-in overflow-hidden rounded-2xl bg-sea focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand"
-    >
-      <Media
-        resource={photo}
-        fill
-        sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw"
-        className="object-cover"
-      />
-    </figure>
-  ))
+  const tiles = photos.flatMap((_, start) => {
+    if (start % PER_PAGE !== 0) return []
+    const page = photos.slice(start, start + PER_PAGE)
+    const layout = layWall(page.map((photo) => ({ media: photo })))
+    return page.map((photo, offset) => {
+      const index = start + offset
+      const tile = layout[offset]!
+      return (
+        <li
+          key={photo.id}
+          style={tile.style}
+          {...lightboxTile(index, photos.length, photo.caption)}
+          className="relative cursor-zoom-in overflow-hidden rounded-2xl bg-sea focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand"
+        >
+          <Media
+            resource={photo}
+            fill
+            sizes={tile.sizes}
+            className={tile.measured ? 'object-cover' : 'object-contain'}
+          />
+        </li>
+      )
+    })
+  })
 
   // Paged, so a sixty-photograph album is not one endless scroll.
   return (
     <div className="mt-10">
       {/* Click a photograph to see it full screen and step through the album. */}
       <LightboxGroup items={photos.map((photo) => ({ media: photo, caption: photo.caption }))}>
-        <GalleryPager items={tiles} perPage={12} />
+        <GalleryPager items={tiles} perPage={PER_PAGE} listClassName="siws-wall" />
       </LightboxGroup>
     </div>
   )
