@@ -179,7 +179,16 @@ const FeatureShowcase = ({ block }: { block: FeatureListBlock }) => {
         <RichText data={block.intro} className="mt-6 siws-centre mx-auto max-w-3xl" />
       ) : null}
 
-      <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {/*
+        Four cards sit in ONE row on a computer (2026-12-04): at three a row the
+        fourth was left alone on a second line. Two a row on a tablet, stacked
+        on a phone, as before.
+      */}
+      <ul
+        className={`mt-10 grid gap-6 sm:grid-cols-2 ${
+          (block.items?.length ?? 0) === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'
+        }`}
+      >
         {items.map((item, index) => {
           const photo = item.photo
           return (
