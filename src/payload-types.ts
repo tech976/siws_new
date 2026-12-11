@@ -353,11 +353,11 @@ export interface Media {
    */
   showWhole?: boolean | null;
   /**
-   * Tick this if a student can be identified. A parental permission record is then required before this picture can go on the website.
+   * Optional. Tick this if a student can be identified, to keep a note of the parental permission. It never stops the picture going on the website.
    */
   depictsChildren?: boolean | null;
   /**
-   * Required before a picture of an identifiable student can be published.
+   * Optional record of the permission. Photos uploaded by teachers are treated as having permission, so this never blocks publishing.
    */
   parentalConsent?: {
     obtained?: boolean | null;
@@ -564,6 +564,17 @@ export interface Post {
    * Use the box above to add many photos at once. All of them are shown on this item’s page; lists show the first one with a “See all photos” link.
    */
   photos?: (number | Media)[] | null;
+  /**
+   * To show photos under headings — for example “Ribbon cutting and Deep Prajwalan”, “Races”, “Prize distribution”. Add a section, type its heading and choose its photos. A section with no photos yet stays hidden on the website.
+   */
+  photoSections?:
+    | {
+        heading: string;
+        note?: string | null;
+        photos?: (number | Media)[] | null;
+        id?: string | null;
+      }[]
+    | null;
   /**
    * Paste a YouTube link, or upload a file. Leave it empty if none.
    */
@@ -3352,6 +3363,14 @@ export interface PostsSelect<T extends boolean = true> {
   summary?: T;
   body?: T;
   photos?: T;
+  photoSections?:
+    | T
+    | {
+        heading?: T;
+        note?: T;
+        photos?: T;
+        id?: T;
+      };
   video?:
     | T
     | {

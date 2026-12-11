@@ -272,6 +272,50 @@ export const Posts: CollectionConfig = {
           'Use the box above to add many photos at once. All of them are shown on this item’s page; lists show the first one with a “See all photos” link.',
       },
     },
+    /*
+     * PHOTO SECTIONS (2026-12-11). An event such as a sports meet has parts —
+     * the opening, the competitions, the prize-giving — and a single wall of
+     * photographs could not show which was which. Each section is a heading,
+     * an optional line of text and its own photographs. Optional: an item
+     * without sections looks exactly as before.
+     *
+     * A section with no photographs yet is not shown on the website, so a
+     * heading can be set up ahead of the photographs arriving.
+     */
+    {
+      name: 'photoSections',
+      type: 'array',
+      label: 'Step 7b — Photo sections (optional)',
+      labels: { singular: 'Photo section', plural: 'Photo sections' },
+      admin: {
+        initCollapsed: true,
+        description:
+          'To show photos under headings — for example “Ribbon cutting and Deep Prajwalan”, “Races”, “Prize distribution”. Add a section, type its heading and choose its photos. A section with no photos yet stays hidden on the website.',
+        components: { RowLabel: '@/components/admin/ItemRowLabel#ItemRowLabel' },
+      },
+      fields: [
+        {
+          name: 'heading',
+          type: 'text',
+          required: true,
+          maxLength: 80,
+          label: 'Heading',
+        },
+        {
+          name: 'note',
+          type: 'textarea',
+          maxLength: 300,
+          label: 'A line about this part (optional)',
+        },
+        {
+          name: 'photos',
+          type: 'upload',
+          relationTo: 'media',
+          hasMany: true,
+          label: 'Photos for this section',
+        },
+      ],
+    },
     {
       name: 'video',
       type: 'group',

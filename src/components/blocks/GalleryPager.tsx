@@ -9,6 +9,8 @@ interface GalleryPagerProps {
   perPage: number
   /** The list's layout. Defaults to the even grid; `siws-wall` keeps each photo's own shape. */
   listClassName?: string
+  /** Leave out the "Showing 1–2 of 2" line when everything fits on one page. */
+  quietSinglePage?: boolean
 }
 
 /**
@@ -27,7 +29,7 @@ interface GalleryPagerProps {
  * keyboard user who presses "Next" would otherwise be left at the bottom of the
  * document with new content silently loaded above them.
  */
-export const GalleryPager = ({ items, perPage, listClassName }: GalleryPagerProps) => {
+export const GalleryPager = ({ items, perPage, listClassName, quietSinglePage }: GalleryPagerProps) => {
   const [page, setPage] = useState(0)
   const gridId = useId()
 
@@ -60,9 +62,11 @@ export const GalleryPager = ({ items, perPage, listClassName }: GalleryPagerProp
         Announced politely rather than assertively — a page change is worth
         knowing about, but not worth interrupting whatever is being read.
       */}
-      <p aria-live="polite" className="mt-6 text-center text-sm text-ink-muted">
-        Showing {start + 1}–{Math.min(start + perPage, items.length)} of {items.length} photographs
-      </p>
+      {quietSinglePage && pages <= 1 ? null : (
+        <p aria-live="polite" className="mt-6 text-center text-sm text-ink-muted">
+          Showing {start + 1}–{Math.min(start + perPage, items.length)} of {items.length} photographs
+        </p>
+      )}
 
       {pages > 1 ? (
         <nav

@@ -215,7 +215,18 @@ export const NewsGridBlockView = async ({
       return docs
         .filter((doc) => !seen.has(String(doc.title ?? '').trim().toLowerCase()))
         .map((doc) => {
-          const photo = Array.isArray(doc.photos) ? doc.photos[0] : null
+          /*
+           * Photos in "photo sections" count too (2026-12-11): an event whose
+           * photographs are all in sections still gets a cover and a count.
+           */
+          const sectionPhotos = (doc.photoSections ?? []).flatMap((section) =>
+            Array.isArray(section.photos) ? section.photos : [],
+          )
+          const allPhotos = [...(Array.isArray(doc.photos) ? doc.photos : []), ...sectionPhotos]
+          const photoIds = new Set(
+            allPhotos.map((entry) => (typeof entry === 'object' && entry ? entry.id : entry)),
+          )
+          const photo = allPhotos[0] ?? null
           const unitRef = doc.unit as unknown
           const unitSlug =
             unitRef && typeof unitRef === 'object' && 'slug' in unitRef
@@ -238,7 +249,7 @@ export const NewsGridBlockView = async ({
             summary: doc.summary ?? null,
             photo: photo as MediaDoc | null,
             /** How many photographs the item has, for the "8 photos" badge. */
-            photoCount: Array.isArray(doc.photos) ? doc.photos.length : 0,
+            photoCount: photoIds.size,
           }
         })
     } catch {
