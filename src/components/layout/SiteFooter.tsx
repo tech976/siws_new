@@ -147,6 +147,15 @@ const PORTAL_CONTACT = {
   email: 'info@siwsschool.edu.in',
 }
 
+/**
+ * The Society's social accounts, for the portal footer, which has no unit to
+ * read them from. The same accounts SIWS gave for its section sites.
+ */
+const PORTAL_SOCIAL: NonNullable<Unit['socialProfiles']> = [
+  { platform: 'instagram', url: 'https://www.instagram.com/siws_wadala/' },
+  { platform: 'facebook', url: 'https://www.facebook.com/profile.php?id=61585854647515' },
+]
+
 export const SiteFooter = async ({ unit, quickLinks, units }: SiteFooterProps) => {
   // FR-PRV-06 / §4.1 — the grievance contact, on every page.
   const privacyContact = await getPrivacyContact()
@@ -160,7 +169,7 @@ export const SiteFooter = async ({ unit, quickLinks, units }: SiteFooterProps) =
   const phones = [unit?.phone, unit?.phoneAlt].filter(
     (value): value is string => typeof value === 'string' && value.length > 0,
   )
-  const social = (unit?.socialProfiles ?? []).filter(
+  const social = (unit ? (unit.socialProfiles ?? []) : PORTAL_SOCIAL).filter(
     (profile) => typeof profile.url === 'string' && profile.url.length > 0,
   )
 
