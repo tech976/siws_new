@@ -133,6 +133,20 @@ const SOCIETY_LINKS: { href: string; label: string; external?: boolean }[] = [
   { href: 'https://siwscollege.edu.in', label: 'SIWS Degree College', external: true },
 ]
 
+/**
+ * The Society's contact details, for the portal footer's Contact us column,
+ * as SIWS supplied them. No telephone number: SIWS gave the address and the
+ * email only. The section footers read their own unit's details instead.
+ */
+const PORTAL_CONTACT = {
+  addressLines: [
+    'South Indians’ Welfare Society',
+    'Sion–Wadala Estate Road, Wadala',
+    'Mumbai – 400031',
+  ],
+  email: 'info@siwsschool.edu.in',
+}
+
 export const SiteFooter = async ({ unit, quickLinks, units }: SiteFooterProps) => {
   // FR-PRV-06 / §4.1 — the grievance contact, on every page.
   const privacyContact = await getPrivacyContact()
@@ -150,11 +164,18 @@ export const SiteFooter = async ({ unit, quickLinks, units }: SiteFooterProps) =
     (profile) => typeof profile.url === 'string' && profile.url.length > 0,
   )
 
-  const addressLines = [
-    unit?.addressLine1,
-    unit?.addressLine2,
-    [unit?.city, unit?.postalCode].filter(Boolean).join(' – '),
-  ].filter((line): line is string => typeof line === 'string' && line.trim().length > 0)
+  /*
+   * The portal has no unit to read an address from, so it shows the
+   * Society's own, as SIWS supplied it. A unit footer reads its own record.
+   */
+  const addressLines = unit
+    ? [
+        unit.addressLine1,
+        unit.addressLine2,
+        [unit.city, unit.postalCode].filter(Boolean).join(' – '),
+      ].filter((line): line is string => typeof line === 'string' && line.trim().length > 0)
+    : PORTAL_CONTACT.addressLines
+  const contactEmail = unit ? unit.email : PORTAL_CONTACT.email
 
   const columns: { heading: string; links: { label: string; href: string }[] }[] = [
     {
@@ -167,11 +188,9 @@ export const SiteFooter = async ({ unit, quickLinks, units }: SiteFooterProps) =
        * something already on the screen, and it makes the shorter list of
        * pages look longer than it is.
        *
-       * Only on a unit footer. The portal has no unit to draw an address,
-       * a telephone number or an email from, so its Contact us block is not
-       * rendered at all — there this link is the only way through, and it
-       * stays. The two rules are the same rule from either end: the address
-       * and the link to it never both appear.
+       * Only on a unit footer. The portal's Contact us block carries the
+       * Society's address and email but no telephone number, so the portal
+       * keeps its Contact link: the page it leads to has the rest.
        */
       links: quickLinks
         .filter((item) => !(unit && item.href.endsWith('/contact')))
@@ -269,23 +288,12 @@ export const SiteFooter = async ({ unit, quickLinks, units }: SiteFooterProps) =
           {/*
             THE COLUMN ONLY EXISTS IF THERE IS SOMETHING IN IT.
 
-            "Contact us" is drawn entirely from the unit — its address, email
-            and telephone number — so on the portal, which has no unit, the
-            heading stood over an empty box. Three of the four columns carried
-            content and the fourth was a word.
-
-            It was also a duplicate there: the portal's own Explore column
-            keeps its Contact link precisely because this block has nothing to
-            show, so the footer offered a heading with no detail beside a link
-            that went to the details. Rendering nothing leaves Explore as the
-            single route, which is what it already was in practice.
-
-            On a unit footer this block carries real detail, and there Contact
-            is dropped from the column on the left instead — see the note on
-            `columns` above. The two rules are the same rule from either end:
-            the address and the link to it never both appear.
+            On a unit footer it is drawn from the unit — its address, email
+            and telephone numbers. On the portal it carries the Society's
+            address and email (PORTAL_CONTACT), which SIWS asked to see there
+            in the same form as on the section sites.
           */}
-          {unit ? (
+          {addressLines.length > 0 || contactEmail || phones.length > 0 ? (
             <div>
               <h2 className="text-lg font-bold text-white [font-family:var(--font-body)]">
                 Contact us
@@ -301,13 +309,13 @@ export const SiteFooter = async ({ unit, quickLinks, units }: SiteFooterProps) =
                   </p>
                 ) : null}
 
-                {unit?.email ? (
+                {contactEmail ? (
                   <p>
                     <a
-                      href={`mailto:${unit.email}`}
+                      href={`mailto:${contactEmail}`}
                       className="underline-offset-4 hover:text-white hover:underline"
                     >
-                      {unit.email}
+                      {contactEmail}
                     </a>
                   </p>
                 ) : null}
