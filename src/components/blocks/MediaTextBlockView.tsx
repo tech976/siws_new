@@ -133,6 +133,17 @@ export const MediaTextBlockView = ({ block }: { block: MediaTextBlock }) => {
    */
   const upright = block.imageShape === 'portrait'
   /*
+   * A document is framed at ITS OWN shape, read from the upload, so nothing
+   * printed on it is ever cut: a square poster gets a square frame, a
+   * landscape certificate a landscape one. `3/2` stays as the fallback for an
+   * upload with no recorded size.
+   */
+  const docImage = typeof block.image === 'object' && block.image ? block.image : null
+  const documentRatio =
+    block.imageShape === 'document' && docImage?.width && docImage?.height
+      ? `${docImage.width} / ${docImage.height}`
+      : undefined
+  /*
    * This section IS the top of the page — the route hands its header over to
    * any first block whose heading is the page title. So the words beside the
    * picture are the page's lead paragraph, and they take the lead size the
@@ -446,6 +457,7 @@ export const MediaTextBlockView = ({ block }: { block: MediaTextBlock }) => {
                     SHAPE_CLASS[block.imageShape ?? 'rounded'] ?? SHAPE_CLASS.rounded
                   }`
             }
+            style={documentRatio ? { aspectRatio: documentRatio } : undefined}
           >
             <Media
               resource={block.image}
@@ -453,7 +465,7 @@ export const MediaTextBlockView = ({ block }: { block: MediaTextBlock }) => {
                 upright ? '(min-width: 1024px) 28rem, 24rem' : '(min-width: 1024px) 45vw, 100vw'
               }
               fill
-              className="object-cover"
+              className={block.imageShape === 'document' ? 'object-contain' : 'object-cover'}
             />
             {/*
               A blue wash rising from the foot of the frame. It ties the
