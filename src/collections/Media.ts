@@ -158,6 +158,9 @@ export const Media: CollectionConfig = {
   slug: 'media',
   labels: { singular: 'Media item', plural: 'Media library' },
 
+  // Newest uploads first, so a picture just added is at the top of page one.
+  defaultSort: '-createdAt',
+
   // Deleting moves a picture to the Trash (a recycle bin); see `access.delete`.
   trash: true,
 
@@ -165,6 +168,8 @@ export const Media: CollectionConfig = {
     group: 'Content',
     useAsTitle: 'filename',
     defaultColumns: ['filename', 'alt', 'unit', 'updatedAt'],
+    // The search box finds a picture by its file name OR by its description.
+    listSearchableFields: ['filename', 'alt'],
     description:
       'Pictures and PDFs used anywhere on the website. Never upload anything containing someone’s personal details here.',
 

@@ -91,6 +91,8 @@ export default buildConfig({
       // put it below, where it reads as detached from the menu.
       afterNavLinks: ['@/components/admin/Branding#NavFooterCard'],
       beforeLogin: ['@/components/admin/Branding#LoginIntro'],
+      // Shrinks big photographs before upload, on every upload screen (see the component).
+      providers: ['@/components/admin/UploadShrinker#UploadShrinker'],
     },
   },
 

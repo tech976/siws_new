@@ -3,6 +3,8 @@
 import { useConfig, useField, useForm, useFormFields } from '@payloadcms/ui'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
+import { shrinkImage } from '@/lib/shrinkImage'
+
 /**
  * "Add photos": one box that takes as many photographs as the teacher chooses
  * or drags in, uploads them together and adds them to the item's photographs.
@@ -37,8 +39,6 @@ interface Row {
 }
 
 const ACCEPT = 'image/jpeg,image/png,image/webp,image/gif'
-const SHRINK_OVER_BYTES = 2.5 * 1024 * 1024
-const MAX_SIDE = 2560
 const AT_ONCE = 3
 
 const toId = (value: unknown): number | string | null => {
@@ -47,29 +47,6 @@ const toId = (value: unknown): number | string | null => {
   return null
 }
 
-/** Returns a smaller JPEG for a big photo, or the file itself. */
-const shrink = async (file: File): Promise<Blob> => {
-  if (file.size <= SHRINK_OVER_BYTES || file.type === 'image/gif') return file
-  try {
-    const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' })
-    const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height))
-    const canvas = document.createElement('canvas')
-    canvas.width = Math.round(bitmap.width * scale)
-    canvas.height = Math.round(bitmap.height * scale)
-    const context = canvas.getContext('2d')
-    if (!context) return file
-    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
-    bitmap.close()
-    const blob = await new Promise<Blob | null>((resolve) =>
-      canvas.toBlob(resolve, 'image/jpeg', 0.85),
-    )
-    return blob && blob.size < file.size ? blob : file
-  } catch {
-    return file
-  }
-}
-
-const jpegName = (name: string) => name.replace(/\.[^.]+$/, '') + '.jpg'
 
 /** "photo-1.jpg" -> "photo-1-k3f9.jpg", for a retry after a name clash. */
 const varyName = (name: string) => {
@@ -179,13 +156,13 @@ export const AddManyPhotos = () => {
           const row = batch[index]!
           try {
             update(row.key, { status: 'shrinking' })
-            const blob = await shrink(file)
+            const blob = await shrinkImage(file)
             update(row.key, { status: 'uploading' })
 
             const data: Record<string, unknown> = {}
             const unitId = toId(unit)
             if (unitId !== null) data.unit = unitId
-            const baseName = blob === file ? file.name : jpegName(file.name)
+            const baseName = blob.name
 
             let id: number | null = null
             for (let attempt = 0; attempt < 3 && id === null; attempt += 1) {
