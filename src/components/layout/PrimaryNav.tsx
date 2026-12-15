@@ -34,11 +34,22 @@ export interface NavItem {
  * page.
  */
 
+/**
+ * The header's enquiry button. With `options` it opens a short list instead
+ * of linking straight to `href` — the main SIWS site uses this to let a
+ * visitor pick the section they are enquiring about.
+ */
+export interface HeaderCta {
+  label: string
+  href: string
+  options?: { label: string; href: string }[]
+}
+
 interface PrimaryNavProps {
   items: NavItem[]
   /** Most-requested destinations, shown at the right of the header. */
   quickLinks?: QuickLink[]
-  cta?: { label: string; href: string } | null
+  cta?: HeaderCta | null
 }
 
 /**
@@ -84,6 +95,31 @@ export const PrimaryNav = ({ items, quickLinks = [], cta }: PrimaryNavProps) => 
     length, and the A+ text-size control scales the lot.
   */
   const [reserve, setReserve] = useState<number | null>(null)
+  const [ctaOpen, setCtaOpen] = useState(false)
+  const ctaRef = useRef<HTMLDivElement>(null)
+  const ctaOptions = cta?.options ?? []
+
+  // The section chooser closes on Escape, on a click outside it and on a route change.
+  useEffect(() => {
+    if (!ctaOpen) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      setCtaOpen(false)
+      ctaRef.current?.querySelector('button')?.focus()
+    }
+    const onAway = (event: Event) => {
+      if (ctaRef.current?.contains(event.target as Node)) return
+      setCtaOpen(false)
+    }
+    document.addEventListener('keydown', onKeyDown)
+    document.addEventListener('pointerdown', onAway)
+    document.addEventListener('focusin', onAway)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      document.removeEventListener('pointerdown', onAway)
+      document.removeEventListener('focusin', onAway)
+    }
+  }, [ctaOpen])
 
   useEffect(() => {
     const nav = navRef.current
@@ -108,6 +144,7 @@ export const PrimaryNav = ({ items, quickLinks = [], cta }: PrimaryNavProps) => 
     setOpen(false)
     setOpenMenu(null)
     setExpanded(null)
+    setCtaOpen(false)
   }, [pathname])
 
   useEffect(() => {
@@ -473,7 +510,53 @@ export const PrimaryNav = ({ items, quickLinks = [], cta }: PrimaryNavProps) => 
 
         <QuickLinks links={quickLinks} />
 
-        {cta ? (
+        {cta && ctaOptions.length > 0 ? (
+          <div ref={ctaRef} className="relative hidden sm:block">
+            <button
+              type="button"
+              aria-expanded={ctaOpen}
+              aria-controls="cta-menu"
+              onClick={() => setCtaOpen((value) => !value)}
+              className="btn-primary inline-flex items-center gap-1.5 whitespace-nowrap text-sm"
+            >
+              {cta.label}
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 20 20"
+                className={`size-4 shrink-0 transition-transform duration-200 ${ctaOpen ? 'rotate-180' : ''}`}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M5 7.5 10 12.5 15 7.5" />
+              </svg>
+            </button>
+            <div
+              id="cta-menu"
+              hidden={!ctaOpen}
+              className="absolute top-full right-0 z-50 mt-2 min-w-full rounded-xl border-t-4 border-accent bg-white py-2 shadow-raised"
+            >
+              <p className="px-4 pt-1 pb-2 text-xs font-semibold tracking-wide text-ink-muted uppercase">
+                Choose a section
+              </p>
+              <ul>
+                {ctaOptions.map((option) => (
+                  <li key={option.href}>
+                    <Link
+                      href={option.href}
+                      onClick={() => setCtaOpen(false)}
+                      className="block px-4 py-2.5 font-medium whitespace-nowrap text-brand transition-colors hover:bg-brand-tint"
+                    >
+                      {option.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        ) : cta ? (
           <Link href={cta.href} // No max-width or truncation: the row above wraps instead, so the label
           // never has to be cut. `whitespace-nowrap` keeps it on one line.
           className="btn-primary hidden whitespace-nowrap text-sm sm:inline-flex">
@@ -600,7 +683,18 @@ export const PrimaryNav = ({ items, quickLinks = [], cta }: PrimaryNavProps) => 
 
             {/* The CTA is hidden on the narrowest screens, so it is repeated
                 here rather than being unreachable on a phone. */}
-            {cta ? (
+            {cta && ctaOptions.length > 0 ? (
+              <div className="my-4 sm:hidden">
+                <p className="mb-2 font-semibold text-brand">{cta.label}</p>
+                <div className="flex flex-col gap-2">
+                  {ctaOptions.map((option) => (
+                    <Link key={option.href} href={option.href} className="btn-primary">
+                      {option.label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            ) : cta ? (
               <Link href={cta.href} className="btn-primary my-4 sm:hidden">
                 {cta.label}
               </Link>

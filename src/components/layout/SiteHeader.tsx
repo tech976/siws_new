@@ -3,7 +3,7 @@ import Link from 'next/link'
 
 import type { Unit } from '@/payload-types'
 
-import { PrimaryNav, type NavItem } from './PrimaryNav'
+import { PrimaryNav, type HeaderCta, type NavItem } from './PrimaryNav'
 import type { QuickLink } from './QuickLinks'
 import { SectionSwitcher } from './SectionSwitcher'
 
@@ -17,7 +17,26 @@ interface SiteHeaderProps {
   quickLinks?: QuickLink[]
   /** The sea strip beneath the bar. */
   infoText?: string | null
-  cta?: { label: string; href: string } | null
+  cta?: HeaderCta | null
+}
+
+/**
+ * The main SIWS site's enquiry button.
+ *
+ * The main site belongs to no one school, so instead of a single link the
+ * button opens a short list of sections, and each choice goes to the page
+ * that section's own "Enquire about admission" button opens. The sections
+ * listed are the ones SIWS asked for on 2026-12-15.
+ */
+const PORTAL_CTA: HeaderCta = {
+  label: 'Enquire about admission',
+  href: '/kindergarten/contact',
+  options: [
+    { label: 'Kindergarten', href: '/kindergarten/contact' },
+    { label: 'Primary', href: '/primary/contact' },
+    { label: 'Secondary', href: '/secondary/contact' },
+    { label: 'Junior College', href: '/junior-college/contact' },
+  ],
 }
 
 /**
@@ -36,6 +55,8 @@ interface SiteHeaderProps {
  * Only band 3 is interactive on the client; 1 and 2 render on the server.
  */
 export const SiteHeader = ({ unit, units = [], navItems, quickLinks = [], infoText, cta }: SiteHeaderProps) => {
+  // On the main site (no unit) the enquiry button is always the section chooser.
+  const headerCta = unit ? cta : (cta ?? PORTAL_CTA)
   const home = unit?.slug ? `/${unit.slug}` : '/'
   const title = unit?.name ?? "South Indians' Welfare Society"
 
@@ -159,7 +180,7 @@ export const SiteHeader = ({ unit, units = [], navItems, quickLinks = [], infoTe
       </div>
 
       {/* --- Band 3: this section's own navigation ---------------------- */}
-      {navItems.length > 0 || cta ? (
+      {navItems.length > 0 || headerCta ? (
         <div className="relative border-y border-line">
           {/*
             WRAPS RATHER THAN SQUASHES. A unit with nine top-level items
@@ -180,7 +201,7 @@ export const SiteHeader = ({ unit, units = [], navItems, quickLinks = [], infoTe
             belongs beside — the thing SIWS flagged on 2026-09-02.
           */}
           <div className="siws-container flex flex-wrap items-start gap-x-4 gap-y-2 py-2">
-            <PrimaryNav items={navItems} quickLinks={quickLinks} cta={cta} />
+            <PrimaryNav items={navItems} quickLinks={quickLinks} cta={headerCta} />
           </div>
         </div>
       ) : null}
