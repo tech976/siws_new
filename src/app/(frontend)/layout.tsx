@@ -12,6 +12,7 @@ import './globals.css'
 import { TranslateLoader } from '@/components/translate/TranslateLoader'
 import { Analytics } from '@/components/analytics/Analytics'
 import { hasConsent } from '@/lib/cookie-consent'
+import { gtmHeadScript } from '@/lib/gtm'
 import { CookieBanner } from '@/components/consent/CookieBanner'
 import {
   acceptAllCookies,
@@ -133,6 +134,8 @@ const FrontendLayout = async ({ children }: { children: ReactNode }) => {
   const textSize = savedSize === 'large' || savedSize === 'x-large' ? savedSize : undefined
   const contrast = cookieStore.get(CONTRAST_COOKIE)?.value === 'high' ? 'high' : undefined
 
+  const gtmScript = gtmHeadScript(hasConsent(consent, 'analytics'))
+
   return (
     <html
       lang="en-IN"
@@ -147,6 +150,16 @@ const FrontendLayout = async ({ children }: { children: ReactNode }) => {
       data-text-size={textSize}
       data-contrast={contrast}
     >
+      {/*
+        Google Tag Manager, on every page, in the page source. Consent Mode
+        keeps its tags from storing analytics until the visitor accepts — see
+        `lib/gtm.ts`.
+      */}
+      {gtmScript ? (
+        <head>
+          <script id="gtm" dangerouslySetInnerHTML={{ __html: gtmScript }} />
+        </head>
+      ) : null}
       <body>
         {/*
           Loads Google's translation script, and ONLY when a language has been

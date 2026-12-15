@@ -24,24 +24,28 @@ import { trackEvent } from '@/lib/analytics'
  * Conversions tracked: phone, email and WhatsApp link clicks (here), and
  * enquiry / campus-tour form submissions (in `EnquiryForm`).
  */
-/**
- * Google Tag Manager, container supplied by SIWS (2026-12-14).
- *
- * Loaded under the same rule as the rest of this file: only for a visitor who
- * accepted analytics. `NEXT_PUBLIC_GTM_ID` overrides it; set it to `off` to
- * stop loading GTM without a code change.
- *
- * The standard GTM loader rather than a bare `gtm.js` script tag: it pushes the
- * `gtm.js` start event first, which is what the container's "All Pages"
- * trigger fires on. Consent Mode defaults are set before it, so any Google tag
- * configured inside the container inherits analytics-yes, advertising-no.
- */
-const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID || 'GTM-NSNBH555'
+type ConsentGtag = (
+  command: 'consent',
+  action: 'update',
+  params: { analytics_storage: 'granted' | 'denied' },
+) => void
 
 export const Analytics = ({ allowed }: { allowed: boolean }) => {
   const gaId = process.env.NEXT_PUBLIC_GA_ID
   const clarityId = process.env.NEXT_PUBLIC_CLARITY_ID
-  const gtmId = /^GTM-[A-Z0-9]+$/.test(GTM_ID) ? GTM_ID : null
+
+  /*
+   * Google Tag Manager is loaded for everyone from the page <head> (see
+   * `lib/gtm.ts`), with analytics storage denied until consent. When the
+   * visitor answers the banner the page re-renders with the new `allowed`, and
+   * this tells GTM's tags, without a reload.
+   */
+  useEffect(() => {
+    const gtag = (window as { gtag?: ConsentGtag }).gtag
+    if (typeof gtag === 'function') {
+      gtag('consent', 'update', { analytics_storage: allowed ? 'granted' : 'denied' })
+    }
+  }, [allowed])
 
   // One listener for every tel:, mailto: and WhatsApp link on the site.
   useEffect(() => {
@@ -64,18 +68,6 @@ export const Analytics = ({ allowed }: { allowed: boolean }) => {
 
   return (
     <>
-      {gtmId ? (
-        <Script id="gtm" strategy="afterInteractive">
-          {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
-gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
-gtag('js',new Date());
-(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});
-var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;
-j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-})(window,document,'script','dataLayer',${JSON.stringify(gtmId)});`}
-        </Script>
-      ) : null}
-
       {gaId ? (
         <>
           <Script
