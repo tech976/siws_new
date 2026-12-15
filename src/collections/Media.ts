@@ -506,15 +506,21 @@ export const Media: CollectionConfig = {
         return true
       },
     },
+    /*
+     * HIDDEN FROM THE ADMIN PANEL at SIWS's request (2026-12-15): teachers
+     * found the two empty boxes confusing on every upload. The columns and
+     * any values already saved stay — captions already written still show
+     * under their photos on the website — so nothing that reads them breaks.
+     */
     {
       name: 'caption',
       type: 'text',
-      admin: { description: 'Shown under the picture in galleries. Optional.' },
+      admin: { hidden: true, description: 'Shown under the picture in galleries. Optional.' },
     },
     {
       name: 'credit',
       type: 'text',
-      admin: { description: 'Photographer or source, if a credit is needed. Optional.' },
+      admin: { hidden: true, description: 'Photographer or source, if a credit is needed. Optional.' },
     },
     {
       name: 'unit',
