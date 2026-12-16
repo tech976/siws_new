@@ -52,11 +52,13 @@ export const metadata: Metadata = {
   },
   // FR-SOC-07 — shared links render correctly on social platforms.
   twitter: { card: 'summary_large_image' },
-  // Google Search Console ownership check, when its code is set in .env
-  // (GOOGLE_SITE_VERIFICATION). A DNS record works just as well.
-  ...(process.env.GOOGLE_SITE_VERIFICATION
-    ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } }
-    : {}),
+  // Google Search Console ownership check: the code SIWS supplied
+  // (2026-12-16), overridable in .env (GOOGLE_SITE_VERIFICATION). Renders
+  // <meta name="google-site-verification"> in the <head> of every page.
+  verification: {
+    google:
+      process.env.GOOGLE_SITE_VERIFICATION || 'koHPhsEgQAlQC94edXN6MdZb6yTeGBN_cxoo4zXCh0Q',
+  },
 }
 
 export const viewport: Viewport = {
