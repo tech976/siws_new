@@ -16,7 +16,7 @@ import {
   getUnits,
 } from '@/lib/site'
 import { tickerItems } from '@/lib/ticker'
-import { organisationSchema, serialise, websiteSchema } from '@/lib/structured-data'
+import { faqSchema, organisationSchema, serialise, websiteSchema } from '@/lib/structured-data'
 
 /** Banners that print the page's H1 themselves. */
 const H1_BANNERS = new Set(['hero', 'heroEnquiry', 'heroMarquee'])
@@ -72,6 +72,13 @@ const PortalHome = async () => {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serialise(websiteSchema()) }}
       />
+      {/* The home page's question-and-answer section, as the unit pages already do. */}
+      {faqSchema(page) ? (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serialise(faqSchema(page)) }}
+        />
+      ) : null}
 
       {/* FR-EMG-01 — the portal belongs to no school, so institution-wide notices only. */}
       <EmergencyNoticeBanner unitId={null} units={units} />
