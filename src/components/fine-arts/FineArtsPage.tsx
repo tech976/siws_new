@@ -855,7 +855,9 @@ const slugOf = (text: string) => headingAnchor(text) ?? ''
 const unitFor = (label: string, units: Unit[]) =>
   units.find((unit) => {
     const wanted = slugOf(label)
-    return unit.slug === wanted || slugOf(unit.shortName) === wanted
+    // "Primary" still names the Primary School now its address is /primary-school.
+    const slug = unit.slug ?? ''
+    return slug === wanted || slug.replace(/-school$/, '') === wanted || slugOf(unit.shortName) === wanted
   })
 
 const WASHES = [

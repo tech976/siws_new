@@ -166,7 +166,7 @@ const DynamicRoute = async ({ params }: RouteProps) => {
         cta={
           unit
             ? {
-                label: unit.slug === 'secondary' ? 'Contact us' : 'Enquire about admission',
+                label: ['secondary', 'secondary-school'].includes(unit.slug ?? '') ? 'Contact us' : 'Enquire about admission',
                 href:
                   quickLinks.find((l) => l.href === `/${unit.slug}/contact`)?.href ??
                   `/${unit.slug}`,

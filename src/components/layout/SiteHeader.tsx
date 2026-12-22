@@ -33,8 +33,8 @@ const PORTAL_CTA: HeaderCta = {
   href: '/kindergarten/contact',
   options: [
     { label: 'Kindergarten', href: '/kindergarten/contact' },
-    { label: 'Primary', href: '/primary/contact' },
-    { label: 'Secondary', href: '/secondary/contact' },
+    { label: 'Primary', href: '/primary-school/contact' },
+    { label: 'Secondary', href: '/secondary-school/contact' },
     { label: 'Junior College', href: '/junior-college/contact' },
   ],
 }

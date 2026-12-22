@@ -25,6 +25,23 @@ const nextConfig = {
     imageSizes: [64, 96, 128, 200, 256, 384],
   },
 
+  /*
+   * The Primary and Secondary sections moved from /primary and /secondary to
+   * /primary-school and /secondary-school on 2026-12-22, at the SEO team's
+   * request. Every old address — the section home and every page and news
+   * item under it — is sent on permanently (308), so bookmarks, printed
+   * links and Google's index carry over. Nothing else starts with these
+   * words, and `/primary-school` itself does not match `/primary/:path*`.
+   */
+  async redirects() {
+    return [
+      { source: '/primary', destination: '/primary-school', permanent: true },
+      { source: '/primary/:path*', destination: '/primary-school/:path*', permanent: true },
+      { source: '/secondary', destination: '/secondary-school', permanent: true },
+      { source: '/secondary/:path*', destination: '/secondary-school/:path*', permanent: true },
+    ]
+  },
+
   async headers() {
     return [
       {
