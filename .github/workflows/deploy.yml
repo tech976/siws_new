@@ -30,6 +30,7 @@ jobs:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_KEY }}
+          timeout: 2m # the server can be slow to accept a connection; the default is 30s
           command_timeout: 25m
           script: |
             export APP_DIR="${{ vars.APP_DIR || '/home/siws/app' }}"
