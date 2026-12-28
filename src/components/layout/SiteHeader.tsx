@@ -141,7 +141,7 @@ export const SiteHeader = ({ unit, units = [], navItems, quickLinks = [], infoTe
               style={{ fontFamily: 'var(--font-display)' }}
               translate="no"
             >
-              SIWS!
+              SIWS!!
             </span>
             <span className="mt-1 block text-sm leading-snug font-bold text-brand uppercase sm:text-base">
               {title}
