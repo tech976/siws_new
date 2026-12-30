@@ -3,6 +3,7 @@ import config from '@payload-config'
 import { getPayload } from 'payload'
 
 import { UNIT_HOME_SLUG } from '@/lib/site'
+import { sitemapPriority } from '@/lib/sitemap-priority'
 
 /**
  * BR-SEO-02 / BR-SEO-06 — sitemap.xml, generated from the content store.
@@ -97,14 +98,14 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
     const entries: MetadataRoute.Sitemap = []
     const seen = new Set<string>()
 
-    const push = (path: string, lastModified?: string | null, priority = 0.5) => {
+    const push = (path: string, lastModified?: string | null) => {
       const url = `${serverURL}${path}`
       if (seen.has(url)) return
       seen.add(url)
       entries.push({
         url,
         lastModified: lastModified ? new Date(lastModified) : undefined,
-        priority,
+        priority: sitemapPriority(path),
       })
     }
 
@@ -112,7 +113,7 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
     const portalHome = (pages as unknown as PageRow[]).find(
       (page) => page.slug === UNIT_HOME_SLUG && !page.unit,
     )
-    push('/', portalHome?.updatedAt, 1)
+    push('/', portalHome?.updatedAt)
 
     for (const page of pages as unknown as PageRow[]) {
       const slug = typeof page.slug === 'string' ? page.slug : null
@@ -122,13 +123,9 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
 
       if (unitSlug) {
         // A unit's home page lives at `/kindergarten`, not `/kindergarten/home`.
-        push(
-          slug === UNIT_HOME_SLUG ? `/${unitSlug}` : `/${unitSlug}/${slug}`,
-          page.updatedAt,
-          slug === UNIT_HOME_SLUG ? 0.9 : 0.6,
-        )
+        push(slug === UNIT_HOME_SLUG ? `/${unitSlug}` : `/${unitSlug}/${slug}`, page.updatedAt)
       } else {
-        push(slug === UNIT_HOME_SLUG ? '/' : `/${slug}`, page.updatedAt, 0.7)
+        push(slug === UNIT_HOME_SLUG ? '/' : `/${slug}`, page.updatedAt)
       }
     }
 
@@ -136,7 +133,7 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
       const slug = typeof post.slug === 'string' ? post.slug : null
       const unitSlug = unitSlugOf(post.unit, units)
       if (!slug || !unitSlug) continue
-      push(`/${unitSlug}/${slug}`, post.updatedAt, 0.5)
+      push(`/${unitSlug}/${slug}`, post.updatedAt)
     }
 
     return entries
