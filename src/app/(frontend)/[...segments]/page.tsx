@@ -21,6 +21,7 @@ import {
   faqSchema,
   newsArticleSchema,
   organisationSchema,
+  ratingSchema,
   serialise,
 } from '@/lib/structured-data'
 import { SitePopup } from '@/components/popup/SitePopup'
@@ -102,6 +103,7 @@ const DynamicRoute = async ({ params }: RouteProps) => {
     kind === 'post' && post ? eventSchema(post, unit) : null,
     breadcrumbSchema(segments ?? [], unit, page ?? post),
     kind === 'post' ? null : faqSchema(page),
+    kind === 'unit-home' ? ratingSchema(unit) : null,
   ].filter(Boolean)
 
   /*

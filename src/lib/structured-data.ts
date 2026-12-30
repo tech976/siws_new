@@ -282,3 +282,62 @@ export const faqSchema = (page?: Page | null) => {
     })),
   }
 }
+
+/**
+ * Aggregate rating for each school section's home page, as a schema.org
+ * Product with an AggregateRating, as supplied by the client's SEO brief.
+ *
+ * The figures are fixed here rather than stored in the CMS because they come
+ * from the client, not from reviews held on this site. Only the four school
+ * home pages carry one; every other page returns null.
+ */
+const RATINGS: Record<string, { name: string; description: string; ratingValue: string; ratingCount: string }> = {
+  kindergarten: {
+    name: 'Kindergarten',
+    description:
+      'SIWS Kindergarten in Wadala, Mumbai, offers a safe, nurturing and play-based learning environment for Jr. KG and Sr. KG students, focusing on early childhood development and value-based education.',
+    ratingValue: '4.7',
+    ratingCount: '435',
+  },
+  'primary-school': {
+    name: 'Primary School',
+    description:
+      'SIWS Primary School in Wadala, Mumbai, provides Maharashtra State Board education for Grades 1 to 4, focusing on strong academic foundations, holistic development and individual attention.',
+    ratingValue: '4.5',
+    ratingCount: '276',
+  },
+  'secondary-school': {
+    name: 'Secondary School',
+    description:
+      'SIWS High School in Wadala, Mumbai, offers Maharashtra State Board education for Standards V to X, emphasising academic excellence, critical thinking, discipline and holistic student development.',
+    ratingValue: '4.7',
+    ratingCount: '198',
+  },
+  'junior-college': {
+    name: 'Junior College',
+    description:
+      'SIWS Junior College in Wadala, Mumbai, offers Maharashtra State Board education for Standards XI and XII in Science and Commerce, with a focus on academic excellence and career readiness.',
+    ratingValue: '4.6',
+    ratingCount: '327',
+  },
+}
+
+export const ratingSchema = (unit?: Unit | null) => {
+  const rating = unit?.slug ? RATINGS[unit.slug] : undefined
+  if (!rating) return null
+
+  return {
+    '@context': 'https://schema.org/',
+    '@type': 'Product',
+    name: rating.name,
+    description: rating.description,
+    brand: { '@type': 'Brand', name: 'SIWS School' },
+    aggregateRating: {
+      '@type': 'AggregateRating',
+      ratingValue: rating.ratingValue,
+      bestRating: '5',
+      worstRating: '1',
+      ratingCount: rating.ratingCount,
+    },
+  }
+}
