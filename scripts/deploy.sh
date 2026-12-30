@@ -77,20 +77,20 @@ npm run build
 echo "==> Restarting $PM2_NAME"
 pm2 restart "$PM2_NAME" --update-env
 
-# ONE-OFF: the client's links for the homepage. The page text
-# is in the database, so a push alone cannot change it. The marker file makes
+# ONE-OFF: the client's SEO content for the Kindergarten page. The page text is
+# in the database, so a push alone cannot change it. The marker file makes
 # this run once, so later edits in the admin are never overwritten. Remove this
 # step once the content is live.
-HOME_LINKS_DONE="$HOME/.siws-home-seo-links-done"
-if [ ! -e "$HOME_LINKS_DONE" ]; then
-  echo "==> Homepage links: backing up the database"
-  HOME_LINKS_BACKUP="$HOME/backup-home-links-$(date +%Y%m%d-%H%M%S).sql.gz"
+KG_SEO_DONE="$HOME/.siws-kg-seo-content-done"
+if [ ! -e "$KG_SEO_DONE" ]; then
+  echo "==> Kindergarten SEO content: backing up the database"
+  KG_SEO_BACKUP="$HOME/backup-kg-seo-$(date +%Y%m%d-%H%M%S).sql.gz"
   # In a subshell, so the settings in .env stay out of the rest of the deploy.
-  (umask 077; set -a; . ./.env; set +a; pg_dump "$DATABASE_URI" | gzip > "$HOME_LINKS_BACKUP")
-  gzip -t "$HOME_LINKS_BACKUP"
-  echo "    saved $HOME_LINKS_BACKUP"
-  NODE_ENV=production SIWS_NO_TIMERS=true timeout 300 npx tsx src/scripts/update-home-seo-links.ts --apply
-  touch "$HOME_LINKS_DONE"
+  (umask 077; set -a; . ./.env; set +a; pg_dump "$DATABASE_URI" | gzip > "$KG_SEO_BACKUP")
+  gzip -t "$KG_SEO_BACKUP"
+  echo "    saved $KG_SEO_BACKUP"
+  NODE_ENV=production SIWS_NO_TIMERS=true timeout 300 npx tsx src/scripts/update-kg-seo-content.ts --apply
+  touch "$KG_SEO_DONE"
 fi
 
 if echo "$CHANGED" | grep -qE '^src/seed/'; then
