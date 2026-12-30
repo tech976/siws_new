@@ -77,20 +77,20 @@ npm run build
 echo "==> Restarting $PM2_NAME"
 pm2 restart "$PM2_NAME" --update-env
 
-# ONE-OFF: the client's SEO content for the Junior College page. The page text
+# ONE-OFF: the client's SEO content for the Primary School page. The page text
 # is in the database, so a push alone cannot change it. The marker file makes
 # this run once, so later edits in the admin are never overwritten. Remove this
 # step once the content is live.
-JC_SEO_DONE="$HOME/.siws-jc-seo-content-done"
-if [ ! -e "$JC_SEO_DONE" ]; then
-  echo "==> Junior College SEO content: backing up the database"
-  JC_SEO_BACKUP="$HOME/backup-jc-seo-$(date +%Y%m%d-%H%M%S).sql.gz"
+PRIMARY_SEO_DONE="$HOME/.siws-primary-seo-content-done"
+if [ ! -e "$PRIMARY_SEO_DONE" ]; then
+  echo "==> Primary School SEO content: backing up the database"
+  PRIMARY_SEO_BACKUP="$HOME/backup-primary-seo-$(date +%Y%m%d-%H%M%S).sql.gz"
   # In a subshell, so the settings in .env stay out of the rest of the deploy.
-  (umask 077; set -a; . ./.env; set +a; pg_dump "$DATABASE_URI" | gzip > "$JC_SEO_BACKUP")
-  gzip -t "$JC_SEO_BACKUP"
-  echo "    saved $JC_SEO_BACKUP"
-  NODE_ENV=production SIWS_NO_TIMERS=true timeout 300 npx tsx src/scripts/update-jc-seo-content.ts --apply
-  touch "$JC_SEO_DONE"
+  (umask 077; set -a; . ./.env; set +a; pg_dump "$DATABASE_URI" | gzip > "$PRIMARY_SEO_BACKUP")
+  gzip -t "$PRIMARY_SEO_BACKUP"
+  echo "    saved $PRIMARY_SEO_BACKUP"
+  NODE_ENV=production SIWS_NO_TIMERS=true timeout 300 npx tsx src/scripts/update-primary-seo-content.ts --apply
+  touch "$PRIMARY_SEO_DONE"
 fi
 
 if echo "$CHANGED" | grep -qE '^src/seed/'; then
